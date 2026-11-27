@@ -10,4 +10,20 @@ class LoginUsuarioModelo extends Modelo
         );
         return $filas[0] ?? null;
     }
+
+    public function existeCorreo(string $correo): bool
+    {
+        $filas = $this->consultar('SELECT id FROM usuario WHERE correo = ? LIMIT 1', [$correo]);
+        return !empty($filas);
+    }
+
+    public function crear(string $nombre, string $correo, string $claveHash, string $rol = 'cliente'): int
+    {
+        $this->ejecutar(
+            'INSERT INTO usuario (nombre, correo, clave, rol, activo) VALUES (?, ?, ?, ?, 1)',
+            [$nombre, $correo, $claveHash, $rol]
+        );
+
+        return (int) $this->db->lastInsertId();
+    }
 }
